@@ -2,11 +2,17 @@ package com.izzisoft.open_vote.service;
 
 import com.izzisoft.open_vote.dto.CreateElectionRequest;
 import com.izzisoft.open_vote.dto.CreateElectionResponse;
+import com.izzisoft.open_vote.dto.ElectionResponse;
 import com.izzisoft.open_vote.model.ElectionStatus;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public interface ElectionService {
+
+    ElectionResponse getElectionById(Long id);
+
+    List<ElectionResponse> getAllElections();
 
     CreateElectionResponse createElection(CreateElectionRequest createElectionRequest);
 

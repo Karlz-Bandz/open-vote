@@ -2,6 +2,7 @@ package com.izzisoft.open_vote.service.impl;
 
 import com.izzisoft.open_vote.dto.CreateElectionRequest;
 import com.izzisoft.open_vote.dto.CreateElectionResponse;
+import com.izzisoft.open_vote.dto.ElectionResponse;
 import com.izzisoft.open_vote.exception.ElectionNotFoundException;
 import com.izzisoft.open_vote.exception.TitleAlreadyExistsException;
 import com.izzisoft.open_vote.model.Election;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class ElectionServiceImpl implements ElectionService {
@@ -20,6 +22,34 @@ public class ElectionServiceImpl implements ElectionService {
 
     public ElectionServiceImpl(ElectionRepo electionRepo) {
         this.electionRepo = electionRepo;
+    }
+
+    @Override
+    public ElectionResponse getElectionById(Long id) {
+        Election foundElection = electionRepo.findById(id)
+                .orElseThrow(() -> new ElectionNotFoundException("Election not found!"));
+
+        return new ElectionResponse(
+                foundElection.getId(),
+                foundElection.getTitle(),
+                foundElection.getElectionStatus(),
+                foundElection.getStartDate(),
+                foundElection.getEndDate()
+        );
+    }
+
+    @Override
+    public List<ElectionResponse> getAllElections() {
+        return electionRepo.findAll()
+                .stream()
+                .map(election -> new ElectionResponse(
+                        election.getId(),
+                        election.getTitle(),
+                        election.getElectionStatus(),
+                        election.getStartDate(),
+                        election.getEndDate()
+                ))
+                .toList();
     }
 
     @Override

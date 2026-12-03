@@ -2,6 +2,7 @@ package com.izzisoft.open_vote.controller;
 
 import com.izzisoft.open_vote.dto.CreateElectionRequest;
 import com.izzisoft.open_vote.dto.CreateElectionResponse;
+import com.izzisoft.open_vote.dto.ElectionResponse;
 import com.izzisoft.open_vote.dto.UpdateElectionStatusRequest;
 import com.izzisoft.open_vote.dto.UpdateEndDateRequest;
 import com.izzisoft.open_vote.dto.UpdateStartDateRequest;
@@ -10,6 +11,7 @@ import com.izzisoft.open_vote.service.ElectionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -17,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/election")
@@ -27,6 +29,16 @@ public class ElectionController {
 
     public ElectionController(ElectionService electionService) {
         this.electionService = electionService;
+    }
+
+    @GetMapping("/{electionId}")
+    public ResponseEntity<ElectionResponse> getElectionById(@PathVariable Long electionId) {
+        return new ResponseEntity<>(electionService.getElectionById(electionId), HttpStatus.OK);
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<ElectionResponse>> getAllElections() {
+        return new ResponseEntity<>(electionService.getAllElections(), HttpStatus.OK);
     }
 
     @PostMapping("/create")

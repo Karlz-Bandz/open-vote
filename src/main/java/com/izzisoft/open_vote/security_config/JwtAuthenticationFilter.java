@@ -29,18 +29,39 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String token = getJwtFromRequest(request);
 
-        if (StringUtils.hasText(token) && jwtGenerator.validateToken(token)) {
-            String userEmail = jwtGenerator.getEmailFromToken(token);
+        if (!StringUtils.hasText(token)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-            UserDetails userDetails = appUserDetailsService.loadUserByUsername(userEmail);
+        if (!jwtGenerator.validateToken(token)) {
+            SecurityContextHolder.clearContext();
 
-            UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                    userDetails, null, userDetails.getAuthorities()
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"error\":\"JWT token is invalid or expired\"}"
             );
 
-            authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+            return;
         }
+
+        String userEmail = jwtGenerator.getEmailFromToken(token);
+
+        UserDetails userDetails = appUserDetailsService.loadUserByUsername(userEmail);
+
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                userDetails,
+                null,
+                userDetails.getAuthorities()
+        );
+
+        authenticationToken.setDetails(
+                new WebAuthenticationDetailsSource().buildDetails(request)
+        );
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authenticationToken);
 
         filterChain.doFilter(request, response);
     }

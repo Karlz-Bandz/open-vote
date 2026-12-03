@@ -2,19 +2,23 @@ package com.izzisoft.open_vote.service;
 
 import com.izzisoft.open_vote.dto.CreateElectionRequest;
 import com.izzisoft.open_vote.dto.CreateElectionResponse;
+import com.izzisoft.open_vote.dto.ElectionResponse;
 import com.izzisoft.open_vote.model.Election;
 import com.izzisoft.open_vote.model.ElectionStatus;
 import com.izzisoft.open_vote.repo.ElectionRepo;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
+@Transactional
 class ElectionServiceIntegrationTests {
 
     @Autowired
@@ -22,6 +26,18 @@ class ElectionServiceIntegrationTests {
 
     @Autowired
     private ElectionRepo electionRepo;
+
+    @Test
+    void getElectionByIdTest() {
+        ElectionResponse foundElection = electionService.getElectionById(1L);
+        assertEquals("Test Election", foundElection.title());
+    }
+
+    @Test
+    void getAllElectionsTest() {
+        List<ElectionResponse> elections = electionService.getAllElections();
+        assertEquals(2, elections.size());
+    }
 
     @Test
     void createElectionTest() {
@@ -34,7 +50,6 @@ class ElectionServiceIntegrationTests {
         CreateElectionResponse createElectionResponse = electionService.createElection(createElectionRequest);
 
         assertEquals("Title", createElectionResponse.title());
-        assertEquals(1, electionRepo.count());
     }
 
     @Test

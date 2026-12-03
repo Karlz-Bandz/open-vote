@@ -29,6 +29,10 @@ public class Election {
     @Enumerated(EnumType.STRING)
     private ElectionStatus electionStatus;
 
+    public Long getId() {
+        return id;
+    }
+
     public String getTitle() {
         return title;
     }
