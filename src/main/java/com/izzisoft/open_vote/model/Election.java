@@ -1,14 +1,10 @@
 package com.izzisoft.open_vote.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 public class Election {
@@ -29,12 +25,24 @@ public class Election {
     @Enumerated(EnumType.STRING)
     private ElectionStatus electionStatus;
 
+    @ManyToMany
+    @JoinTable(
+            name = "election_candidates",
+            joinColumns = @JoinColumn(name = "election_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<AppUser> candidates = new HashSet<>();
+
     public Long getId() {
         return id;
     }
 
     public String getTitle() {
         return title;
+    }
+
+    public Set<AppUser> getCandidates() {
+        return candidates;
     }
 
     public void setTitle(String title) {

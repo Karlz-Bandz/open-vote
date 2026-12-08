@@ -7,8 +7,11 @@ import com.izzisoft.open_vote.model.ElectionStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 public interface ElectionService {
+
+    void addCandidates(Long electionId, Set<Long> candidateIds);
 
     ElectionResponse getElectionById(Long id);
 

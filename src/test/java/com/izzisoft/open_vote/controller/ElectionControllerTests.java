@@ -1,5 +1,6 @@
 package com.izzisoft.open_vote.controller;
 
+import com.izzisoft.open_vote.dto.AddCandidatesRequest;
 import com.izzisoft.open_vote.dto.CreateElectionRequest;
 import com.izzisoft.open_vote.dto.CreateElectionResponse;
 import com.izzisoft.open_vote.model.ElectionStatus;
@@ -15,8 +16,10 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -33,6 +36,9 @@ class ElectionControllerTests {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @MockitoBean
     private ElectionService electionService;
 
@@ -41,6 +47,22 @@ class ElectionControllerTests {
 
     @MockitoBean
     private AppUserDetailsService appUserDetailsService;
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void shouldAddCandidatesToElection() throws Exception {
+        Set<Long> candidateIds = Set.of(1L, 3L);
+
+        AddCandidatesRequest request = new AddCandidatesRequest(
+                1L,
+                candidateIds
+        );
+
+        mockMvc.perform(post("/election/add/candidates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+    }
 
     @Test
     @WithMockUser(roles = "ADMIN")

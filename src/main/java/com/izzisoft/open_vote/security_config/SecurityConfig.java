@@ -37,7 +37,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/election/**")
                         .hasAnyRole("USER", "ADMIN")
-                        .requestMatchers("/election/**")
+                        .requestMatchers("/election/**", "/users/**")
                         .hasRole("ADMIN")
                         .anyRequest()
                         .authenticated()

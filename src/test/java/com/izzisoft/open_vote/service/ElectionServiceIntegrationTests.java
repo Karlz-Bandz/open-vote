@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -26,6 +27,16 @@ class ElectionServiceIntegrationTests {
 
     @Autowired
     private ElectionRepo electionRepo;
+
+    @Test
+    void addCandidatesTest() {
+        Set<Long> casndidateIds = Set.of(1L, 3L);
+
+        electionService.addCandidates(1L, casndidateIds);
+        ElectionResponse foundElection = electionService.getElectionById(1L);
+
+        assertEquals(2, foundElection.candidates().size());
+    }
 
     @Test
     void getElectionByIdTest() {

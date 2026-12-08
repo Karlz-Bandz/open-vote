@@ -1,12 +1,6 @@
 package com.izzisoft.open_vote.controller;
 
-import com.izzisoft.open_vote.dto.CreateElectionRequest;
-import com.izzisoft.open_vote.dto.CreateElectionResponse;
-import com.izzisoft.open_vote.dto.ElectionResponse;
-import com.izzisoft.open_vote.dto.UpdateElectionStatusRequest;
-import com.izzisoft.open_vote.dto.UpdateEndDateRequest;
-import com.izzisoft.open_vote.dto.UpdateStartDateRequest;
-import com.izzisoft.open_vote.dto.UpdateTitleRequest;
+import com.izzisoft.open_vote.dto.*;
 import com.izzisoft.open_vote.service.ElectionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +23,12 @@ public class ElectionController {
 
     public ElectionController(ElectionService electionService) {
         this.electionService = electionService;
+    }
+
+    @PostMapping("/add/candidates")
+    public ResponseEntity<Void> addNewCandidates(@RequestBody AddCandidatesRequest addCandidatesRequest) {
+        this.electionService.addCandidates(addCandidatesRequest.electionId(), addCandidatesRequest.candidateIds());
+        return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
     @GetMapping("/{electionId}")

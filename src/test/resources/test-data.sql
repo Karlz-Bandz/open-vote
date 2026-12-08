@@ -16,4 +16,25 @@ VALUES (
     'OPENED'
 );
 
+INSERT INTO app_users (id, email, password)
+VALUES (
+    1,
+    'test@test.pl',
+    'pass'
+);
+
+INSERT INTO app_users (id, email, password)
+VALUES (
+    2,
+    'test2@test.pl',
+    'pass'
+);
+
+INSERT INTO app_users (id, email, password)
+VALUES (
+    3,
+    'test3@test.pl',
+    'pass'
+);
+
 ALTER TABLE election ALTER COLUMN id RESTART WITH 3;

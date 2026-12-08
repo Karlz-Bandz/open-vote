@@ -57,8 +57,8 @@ class AuthControllerTests {
     void shouldRegisterUser() throws Exception {
         AppUserResponse response =
                 new AppUserResponse(
-                        "test@test.com",
-                        "User register with success!"
+                        1L,
+                        "test@test.com"
                 );
 
         when(authService.registerUser(any(AppUserRegisterRequest.class)))

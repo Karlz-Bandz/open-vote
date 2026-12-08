@@ -62,6 +62,6 @@ public class AuthService {
 
         appUserRepo.save(appUser);
 
-        return new AppUserResponse(appUser.getEmail(), "User register with success!");
+        return new AppUserResponse(appUser.getId(), appUser.getEmail());
     }
 }

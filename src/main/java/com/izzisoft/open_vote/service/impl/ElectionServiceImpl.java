@@ -1,12 +1,12 @@
 package com.izzisoft.open_vote.service.impl;
 
-import com.izzisoft.open_vote.dto.CreateElectionRequest;
-import com.izzisoft.open_vote.dto.CreateElectionResponse;
-import com.izzisoft.open_vote.dto.ElectionResponse;
+import com.izzisoft.open_vote.dto.*;
 import com.izzisoft.open_vote.exception.ElectionNotFoundException;
 import com.izzisoft.open_vote.exception.TitleAlreadyExistsException;
+import com.izzisoft.open_vote.model.AppUser;
 import com.izzisoft.open_vote.model.Election;
 import com.izzisoft.open_vote.model.ElectionStatus;
+import com.izzisoft.open_vote.repo.AppUserRepo;
 import com.izzisoft.open_vote.repo.ElectionRepo;
 import com.izzisoft.open_vote.service.ElectionService;
 import org.springframework.stereotype.Service;
@@ -14,14 +14,30 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ElectionServiceImpl implements ElectionService {
 
     private final ElectionRepo electionRepo;
 
-    public ElectionServiceImpl(ElectionRepo electionRepo) {
+    private final AppUserRepo appUserRepo;
+
+    public ElectionServiceImpl(ElectionRepo electionRepo, AppUserRepo appUserRepo) {
         this.electionRepo = electionRepo;
+        this.appUserRepo = appUserRepo;
+    }
+
+    @Transactional
+    @Override
+    public void addCandidates(Long electionId, Set<Long> candidateIds) {
+        Election foundElection = electionRepo.findById(electionId)
+                .orElseThrow(() -> new ElectionNotFoundException("Election not found!"));
+
+        List<AppUser> candidates = this.appUserRepo.findAllById(candidateIds);
+
+        foundElection.getCandidates().clear();
+        foundElection.getCandidates().addAll(candidates);
     }
 
     @Override
@@ -29,12 +45,21 @@ public class ElectionServiceImpl implements ElectionService {
         Election foundElection = electionRepo.findById(id)
                 .orElseThrow(() -> new ElectionNotFoundException("Election not found!"));
 
+        List<CandidateResponse> candidates = foundElection.getCandidates()
+                .stream()
+                .map(candidate -> new CandidateResponse(
+                        candidate.getId(),
+                        candidate.getEmail()
+                ))
+                .toList();
+
         return new ElectionResponse(
                 foundElection.getId(),
                 foundElection.getTitle(),
                 foundElection.getElectionStatus(),
                 foundElection.getStartDate(),
-                foundElection.getEndDate()
+                foundElection.getEndDate(),
+                candidates
         );
     }
 
@@ -42,13 +67,25 @@ public class ElectionServiceImpl implements ElectionService {
     public List<ElectionResponse> getAllElections() {
         return electionRepo.findAll()
                 .stream()
-                .map(election -> new ElectionResponse(
-                        election.getId(),
-                        election.getTitle(),
-                        election.getElectionStatus(),
-                        election.getStartDate(),
-                        election.getEndDate()
-                ))
+                .map(election -> {
+                            List<CandidateResponse> candidates = election.getCandidates()
+                                    .stream()
+                                    .map(candidate -> new CandidateResponse(
+                                            candidate.getId(),
+                                            candidate.getEmail()
+                                    ))
+                                    .toList();
+
+                            return new ElectionResponse(
+                                    election.getId(),
+                                    election.getTitle(),
+                                    election.getElectionStatus(),
+                                    election.getStartDate(),
+                                    election.getEndDate(),
+                                    candidates
+                            );
+                        }
+                )
                 .toList();
     }
 
